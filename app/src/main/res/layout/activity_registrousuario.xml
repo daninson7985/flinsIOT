@@ -98,6 +98,42 @@
                     android:background="@color/white" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Seleccionar Rol -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start"
+                android:layout_marginTop="16dp"
+                android:text="Selecciona el Rol:"
+                android:textColor="@color/secondary_steel"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rgRolRU"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
+
+                <RadioButton
+                    android:id="@+id/rbOperadorRU"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Operador"
+                    android:checked="true"
+                    android:textColor="@color/secondary_steel" />
+
+                <RadioButton
+                    android:id="@+id/rbAdminRU"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Administrador"
+                    android:textColor="@color/secondary_steel" />
+            </RadioGroup>
+
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"

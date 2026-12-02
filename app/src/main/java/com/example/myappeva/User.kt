@@ -5,5 +5,6 @@ data class User(
     val nombre: String,
     val apellidos: String,
     val email: String,
-    val password: String
+    val password: String,
+    val rol: String = "OPERADOR"
 )

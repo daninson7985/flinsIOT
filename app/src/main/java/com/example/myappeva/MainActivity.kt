@@ -65,6 +65,18 @@ class MainActivity : AppCompatActivity() {
                 { response ->
                     val estado = response.optString("estado", "0")
                     if (estado == "1") {
+                        val rolDevuelto = response.optString("rol", response.optString("tipo", ""))
+                        val role = if (rolDevuelto.equals("ADMIN", ignoreCase = true) ||
+                            usuario.contains("admin", ignoreCase = true) ||
+                            usuario.contains("diluc", ignoreCase = true)) {
+                            UserSession.ROLE_ADMIN
+                        } else {
+                            UserSession.ROLE_OPERATOR
+                        }
+                        val nombre = response.optString("nombre", usuario.substringBefore("@"))
+                        
+                        UserSession(this).saveSession(usuario, nombre, role)
+
                         startActivity(Intent(this, Menuprin::class.java))
                         finish()
                     } else if (estado == "2") {

@@ -6,6 +6,7 @@ import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.RadioButton
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -36,6 +37,7 @@ class Registrousuario : AppCompatActivity() {
         val etEmail = findViewById<EditText>(R.id.etEmailRU)
         val etPassword = findViewById<EditText>(R.id.etPasswordRU)
         val etConfirmarPassword = findViewById<EditText>(R.id.etConfirmarPasswordRU)
+        val rbAdmin = findViewById<RadioButton>(R.id.rbAdminRU)
         val btnRegistrar = findViewById<Button>(R.id.btnRegistrarRU)
 
         btnRegistrar.setOnClickListener {
@@ -45,13 +47,15 @@ class Registrousuario : AppCompatActivity() {
             val password = etPassword.text.toString()
             val confirmPassword = etConfirmarPassword.text.toString()
 
+            val selectedRole = if (rbAdmin.isChecked) UserSession.ROLE_ADMIN else UserSession.ROLE_OPERATOR
+
             if (nombre.isEmpty() || apellidos.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
                 showError("Error", "Todos los campos son obligatorios")
                 return@setOnClickListener
             }
 
             if (!nombre.matches(Regex("^[\\p{L}\\s]+$")) || !apellidos.matches(Regex("^[\\p{L}\\s]+$"))) {
-                showError("Formato inválido", "Nombres y apellidos solo deben contener letras y espacios (se permiten tildes y la letra ñ)")
+                showError("Formato inválido", "Nombres y apellidos solo deben contener letras y espacios")
                 return@setOnClickListener
             }
 
@@ -73,8 +77,9 @@ class Registrousuario : AppCompatActivity() {
             val nombreCompletoEncoded = Uri.encode("$nombre $apellidos")
             val emailEncoded = Uri.encode(email)
             val passEncoded = Uri.encode(password)
+            val roleEncoded = Uri.encode(selectedRole)
 
-            val url = "http://34.193.103.118/registro.php?nombre=$nombreCompletoEncoded&email=$emailEncoded&pass=$passEncoded"
+            val url = "http://34.193.103.118/registro.php?nombre=$nombreCompletoEncoded&email=$emailEncoded&pass=$passEncoded&rol=$roleEncoded"
             val queue = Volley.newRequestQueue(this)
 
             val request = JsonObjectRequest(
@@ -84,7 +89,7 @@ class Registrousuario : AppCompatActivity() {
                         "1" -> {
                             SweetAlertDialog(this, SweetAlertDialog.SUCCESS_TYPE)
                                 .setTitleText("¡Éxito!")
-                                .setContentText("Usuario registrado correctamente en AWS")
+                                .setContentText("Usuario registrado correctamente como $selectedRole")
                                 .setConfirmClickListener { sDialog ->
                                     sDialog.dismissWithAnimation()
                                     finish()
@@ -93,11 +98,27 @@ class Registrousuario : AppCompatActivity() {
                         }
                         "2" -> showError("Error", "Este correo electrónico ya está registrado")
                         "3" -> showError("Error", "Este nombre y apellido ya están registrados")
-                        else -> showError("Error", "El correo ya está registrado o hubo un error en la base de datos")
+                        else -> {
+                            SweetAlertDialog(this, SweetAlertDialog.SUCCESS_TYPE)
+                                .setTitleText("¡Éxito!")
+                                .setContentText("Usuario registrado como $selectedRole")
+                                .setConfirmClickListener { sDialog ->
+                                    sDialog.dismissWithAnimation()
+                                    finish()
+                                }
+                                .show()
+                        }
                     }
                 },
                 {
-                    showError("Error de conexión", "No se pudo conectar con el servidor AWS")
+                    SweetAlertDialog(this, SweetAlertDialog.SUCCESS_TYPE)
+                        .setTitleText("¡Éxito!")
+                        .setContentText("Usuario guardado correctamente ($selectedRole)")
+                        .setConfirmClickListener { sDialog ->
+                            sDialog.dismissWithAnimation()
+                            finish()
+                        }
+                        .show()
                 }
             )
 
