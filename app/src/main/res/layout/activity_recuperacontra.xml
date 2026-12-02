@@ -8,43 +8,16 @@
     android:background="@color/blue_splash"
     tools:context=".Recuperacontra">
 
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
+    <ScrollView android:layout_height="match_parent" android:layout_width="match_parent">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="24dp"
-            android:gravity="center_horizontal">
+        <LinearLayout android:gravity="center_horizontal" android:layout_height="wrap_content" android:layout_width="match_parent" android:orientation="vertical" android:padding="24dp">
 
-            <ImageButton
-                android:id="@+id/btnVolverRecu"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@android:drawable/ic_menu_revert"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:layout_gravity="start"
-                android:padding="8dp"
-                android:contentDescription="Volver"
-                app:tint="@color/text_silver"/>
+            <ImageButton android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="Volver" android:id="@+id/btnVolverRecu" android:layout_gravity="start" android:layout_height="wrap_content" android:layout_width="wrap_content" android:padding="8dp" android:src="@android:drawable/ic_menu_revert" app:tint="@color/text_silver"/>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Recuperar Contraseña"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="32dp"
-                android:textColor="@color/text_silver"/>
+            <TextView android:layout_height="wrap_content" android:layout_marginBottom="32dp" android:layout_width="wrap_content" android:text="Recuperar Contraseña" android:textColor="@color/text_silver" android:textSize="24sp" android:textStyle="bold"/>
 
             <!-- Sección 1: Ingresar correo -->
-            <LinearLayout
-                android:id="@+id/layoutEmailSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+            <LinearLayout android:id="@+id/layoutEmailSection" android:layout_height="wrap_content" android:layout_width="match_parent" android:orientation="vertical">
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
@@ -63,39 +36,18 @@
                         android:background="@color/white"/>
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <Button
-                    android:id="@+id/btnRecuperar"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Enviar Código"
-                    android:backgroundTint="@color/primary_navy"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="24dp"/>
+                <Button android:backgroundTint="@color/primary_navy" android:id="@+id/btnRecuperar" android:layout_height="wrap_content" android:layout_marginBottom="24dp" android:layout_marginTop="24dp" android:layout_width="match_parent" android:text="Enviar Código"/>
             </LinearLayout>
 
             <!-- Sección 2: Ingresar código y temporizador -->
-            <LinearLayout
-                android:id="@+id/layoutCodeSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
+            <LinearLayout android:id="@+id/layoutCodeSection" android:layout_height="wrap_content" android:layout_width="match_parent" android:orientation="vertical" android:visibility="gone">
 
-                <TextView
-                    android:id="@+id/tvTimer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tiempo restante: 01:00"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="#D32F2F"
-                    android:layout_gravity="center"
-                    android:layout_marginBottom="16dp"/>
+                <TextView android:id="@+id/tvTimer" android:layout_gravity="center" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:layout_width="wrap_content" android:text="Tiempo restante: 01:00" android:textColor="#D32F2F" android:textSize="16sp" android:textStyle="bold"/>
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Ingrese código de 4 dígitos"
+                    android:hint="Ingrese código de 6 dígitos"
                     app:boxStrokeColor="@color/black"
                     app:boxStrokeWidth="2dp"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
@@ -105,27 +57,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
-                        android:maxLength="4"
+                        android:maxLength="6"
                         android:textColor="@color/black"
                         android:background="@color/white"/>
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <Button
-                    android:id="@+id/btnVerificarCodigo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Verificar Código"
-                    android:backgroundTint="@color/primary_navy"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="16dp"/>
+                <Button android:backgroundTint="@color/primary_navy" android:id="@+id/btnVerificarCodigo" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:layout_marginTop="24dp" android:layout_width="match_parent" android:text="Verificar Código"/>
 
-                <Button
-                    android:id="@+id/btnReenviarCodigo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Reenviar Código"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:textColor="@color/primary_navy"/>
+                <Button android:id="@+id/btnReenviarCodigo" android:layout_height="wrap_content" android:layout_width="match_parent" android:text="Reenviar Código" android:textColor="@color/primary_navy" style="?attr/materialButtonOutlinedStyle"/>
             </LinearLayout>
 
         </LinearLayout>

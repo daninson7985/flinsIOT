@@ -10,18 +10,21 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import cn.pedant.SweetAlert.SweetAlertDialog
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonArrayRequest
+import com.android.volley.toolbox.Volley
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class Listadousuario : AppCompatActivity() {
 
     private lateinit var adapter: UserAdapter
-    private lateinit var dbHelper: DatabaseHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_listadousuario)
-        
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -37,13 +40,10 @@ class Listadousuario : AppCompatActivity() {
             startActivity(Intent(this, Registrousuario::class.java))
         }
 
-        dbHelper = DatabaseHelper(this)
-        val users = dbHelper.getAllUsers()
-
         val rvUsuarios = findViewById<RecyclerView>(R.id.rvUsuarios)
         rvUsuarios.layoutManager = LinearLayoutManager(this)
 
-        adapter = UserAdapter(users) { user ->
+        adapter = UserAdapter(emptyList()) { user ->
             val intent = Intent(this, Modificarusuarios::class.java).apply {
                 putExtra("USER_ID", user.id)
                 putExtra("USER_NOMBRE", user.nombre)
@@ -63,12 +63,44 @@ class Listadousuario : AppCompatActivity() {
                 return true
             }
         })
+
+        cargarUsuariosDesdeAWS()
     }
 
     override fun onResume() {
         super.onResume()
-        // Refrescar lista al volver de modificar
-        val users = dbHelper.getAllUsers()
-        adapter.updateData(users)
+        cargarUsuariosDesdeAWS()
+    }
+
+    private fun cargarUsuariosDesdeAWS() {
+        val url = "http://34.193.103.118/listar_usuarios.php"
+        val queue = Volley.newRequestQueue(this)
+
+        val request = JsonArrayRequest(
+            Request.Method.GET, url, null,
+            { response ->
+                val lista = mutableListOf<User>()
+                for (i in 0 until response.length()) {
+                    val obj = response.getJSONObject(i)
+                    val user = User(
+                        id = obj.optInt("id", 0),
+                        nombre = obj.optString("nombre", ""),
+                        apellidos = obj.optString("apellidos", ""),
+                        email = obj.optString("email", ""),
+                        password = obj.optString("password", "")
+                    )
+                    lista.add(user)
+                }
+                adapter.updateData(lista)
+            },
+            {
+                SweetAlertDialog(this, SweetAlertDialog.ERROR_TYPE)
+                    .setTitleText("Error de conexión")
+                    .setContentText("No se pudo cargar la lista de usuarios desde AWS")
+                    .show()
+            }
+        )
+
+        queue.add(request)
     }
 }

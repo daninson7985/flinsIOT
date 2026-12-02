@@ -1,5 +1,6 @@
 package com.example.myappeva
 
+import android.net.Uri
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.Button
@@ -10,17 +11,19 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import cn.pedant.SweetAlert.SweetAlertDialog
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.Volley
 
 class Modificarusuarios : AppCompatActivity() {
 
     private var userId: Int = -1
-    private lateinit var dbHelper: DatabaseHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_modificarusuarios)
-        
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -31,15 +34,12 @@ class Modificarusuarios : AppCompatActivity() {
             finish()
         }
 
-        dbHelper = DatabaseHelper(this)
-
         val etNombre = findViewById<EditText>(R.id.etNombreMod)
         val etApellidos = findViewById<EditText>(R.id.etApellidosMod)
         val etEmail = findViewById<EditText>(R.id.etEmailMod)
         val btnGuardar = findViewById<Button>(R.id.btnGuardarMod)
         val btnEliminar = findViewById<Button>(R.id.btnEliminarMod)
 
-        // Obtener datos del intent
         userId = intent.getIntExtra("USER_ID", -1)
         etNombre.setText(intent.getStringExtra("USER_NOMBRE"))
         etApellidos.setText(intent.getStringExtra("USER_APELLIDOS"))
@@ -65,31 +65,35 @@ class Modificarusuarios : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            if (dbHelper.isEmailExistsForOther(email, userId)) {
-                showError("Error", "Este correo electrónico ya está en uso por otro usuario")
-                return@setOnClickListener
-            }
+            val nombreCompletoEncoded = Uri.encode("$nombre $apellidos")
+            val emailEncoded = Uri.encode(email)
+            val url = "http://34.193.103.118/modificar_usuario.php?id=$userId&nombre=$nombreCompletoEncoded&email=$emailEncoded"
+            val queue = Volley.newRequestQueue(this)
 
-            if (dbHelper.isNameExistsForOther(nombre, apellidos, userId)) {
-                showError("Error", "Este nombre y apellido ya están registrados")
-                return@setOnClickListener
-            }
-
-            val updatedUser = User(id = userId, nombre = nombre, apellidos = apellidos, email = email, password = "")
-            val result = dbHelper.updateUser(updatedUser)
-
-            if (result > 0) {
-                SweetAlertDialog(this, SweetAlertDialog.SUCCESS_TYPE)
-                    .setTitleText("¡Éxito!")
-                    .setContentText("Usuario actualizado correctamente")
-                    .setConfirmClickListener { sDialog ->
-                        sDialog.dismissWithAnimation()
-                        finish()
+            val request = JsonObjectRequest(
+                Request.Method.GET, url, null,
+                { response ->
+                    when (response.optString("estado", "0")) {
+                        "1" -> {
+                            SweetAlertDialog(this, SweetAlertDialog.SUCCESS_TYPE)
+                                .setTitleText("¡Éxito!")
+                                .setContentText("Usuario actualizado correctamente en AWS")
+                                .setConfirmClickListener { sDialog ->
+                                    sDialog.dismissWithAnimation()
+                                    finish()
+                                }
+                                .show()
+                        }
+                        "2" -> showError("Error", "Este correo electrónico ya está en uso por otro usuario")
+                        "3" -> showError("Error", "Este nombre y apellido ya están registrados")
+                        else -> showError("Error", "No se pudo actualizar el usuario")
                     }
-                    .show()
-            } else {
-                showError("Error", "No se pudo actualizar el usuario")
-            }
+                },
+                {
+                    showError("Error de conexión", "No se pudo conectar con el servidor AWS")
+                }
+            )
+            queue.add(request)
         }
 
         btnEliminar.setOnClickListener {
@@ -100,21 +104,33 @@ class Modificarusuarios : AppCompatActivity() {
                 .setCancelText("No, cancelar")
                 .showCancelButton(true)
                 .setConfirmClickListener { sDialog ->
-                    val result = dbHelper.deleteUser(userId)
-                    if (result > 0) {
-                        sDialog.changeAlertType(SweetAlertDialog.SUCCESS_TYPE)
-                        sDialog.setTitleText("Eliminado")
-                        sDialog.setContentText("El usuario ha sido eliminado")
-                        sDialog.setConfirmText("Aceptar")
-                        sDialog.showCancelButton(false)
-                        sDialog.setConfirmClickListener { 
-                            it.dismissWithAnimation()
-                            finish()
+                    val url = "http://34.193.103.118/eliminar_usuario.php?id=$userId"
+                    val queue = Volley.newRequestQueue(this)
+
+                    val request = JsonObjectRequest(
+                        Request.Method.GET, url, null,
+                        { response ->
+                            if (response.optString("estado", "0") == "1") {
+                                sDialog.changeAlertType(SweetAlertDialog.SUCCESS_TYPE)
+                                sDialog.setTitleText("Eliminado")
+                                sDialog.setContentText("El usuario ha sido eliminado de AWS")
+                                sDialog.setConfirmText("Aceptar")
+                                sDialog.showCancelButton(false)
+                                sDialog.setConfirmClickListener {
+                                    it.dismissWithAnimation()
+                                    finish()
+                                }
+                            } else {
+                                sDialog.dismissWithAnimation()
+                                showError("Error", "No se pudo eliminar el usuario")
+                            }
+                        },
+                        {
+                            sDialog.dismissWithAnimation()
+                            showError("Error de conexión", "No se pudo conectar con el servidor AWS")
                         }
-                    } else {
-                        sDialog.dismissWithAnimation()
-                        showError("Error", "No se pudo eliminar el usuario")
-                    }
+                    )
+                    queue.add(request)
                 }
                 .show()
         }

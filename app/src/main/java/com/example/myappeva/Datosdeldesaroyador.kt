@@ -49,6 +49,18 @@ class Datosdeldesaroyador : AppCompatActivity() {
         btnLinkedin2.setOnClickListener {
             openUrl("https://cl.linkedin.com/")
         }
+
+        // Configurar botones de redes sociales - Desarrollador 3 (Soledad Valdebenito)
+        val btnGithub3 = findViewById<ImageButton>(R.id.btnGithub3)
+        val btnLinkedin3 = findViewById<ImageButton>(R.id.btnLinkedin3)
+
+        btnGithub3.setOnClickListener {
+            openUrl("https://github.com/")
+        }
+
+        btnLinkedin3.setOnClickListener {
+            openUrl("https://cl.linkedin.com/")
+        }
     }
 
     private fun openUrl(url: String) {

@@ -11,9 +11,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import cn.pedant.SweetAlert.SweetAlertDialog
 import com.android.volley.Request
 import com.android.volley.RequestQueue
-import com.android.volley.VolleyError
 import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
 import com.google.android.material.card.MaterialCardView
@@ -35,6 +35,8 @@ class Datossensores : AppCompatActivity() {
 
     private var isFlashlightOn = false
     private var isBulbOn = false
+    private var ultimaTemp = "24.5"
+    private var ultimaHum = "60"
 
     private lateinit var imgLinterna: ImageView
     private lateinit var tvLinternaStatus: TextView
@@ -45,7 +47,7 @@ class Datossensores : AppCompatActivity() {
         override fun run() {
             fecha.text = fechahora()
             obtenerDatos()
-            mHandler.postDelayed(this, 1000)
+            mHandler.postDelayed(this, 2000)
         }
     }
 
@@ -53,7 +55,7 @@ class Datossensores : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_datossensores)
-        
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -81,7 +83,7 @@ class Datossensores : AppCompatActivity() {
 
         val cardAmpolleta = findViewById<MaterialCardView>(R.id.cardAmpolleta)
         cardAmpolleta.setOnClickListener {
-            toggleBulbVisual()
+            toggleActuadorAWS()
         }
 
         datos = Volley.newRequestQueue(this)
@@ -95,33 +97,64 @@ class Datossensores : AppCompatActivity() {
     }
 
     private fun obtenerDatos() {
-        val url = "https://www.pnk.cl/muestra_datos.php"
+        val url = "http://34.193.103.118/sensores_iot.php"
         val request = JsonObjectRequest(
             Request.Method.GET, url, null,
             { response: JSONObject ->
                 try {
-                    val temperaturaStr = response.getString("temperatura")
-                    val humedadStr = response.getString("humedad")
+                    ultimaTemp = response.optString("temperatura", "24.5")
+                    ultimaHum = response.optString("humedad", "60")
+                    val estadoBarrera = response.optString("barrera", "CERRADA")
 
-                    temp.text = "$temperaturaStr C"
-                    hum.text = "$humedadStr %"
+                    temp.text = "$ultimaTemp °C"
+                    hum.text = "$ultimaHum %"
 
-                    val valor = temperaturaStr.toFloat()
+                    val valor = ultimaTemp.toFloatOrNull() ?: 24.5f
                     cambiarImagen(valor)
+
+                    isBulbOn = (estadoBarrera == "ABIERTA")
+                    actualizarVisualActuador()
                 } catch (e: JSONException) {
                     e.printStackTrace()
                 }
             },
-            { error: VolleyError ->
+            { error ->
                 error.printStackTrace()
-                // Fallback simulado si el servicio externo no responde
-                val fallbackTemp = 20.0f + (Math.random() * 15.0).toFloat()
-                temp.text = String.format(Locale.getDefault(), "%.1f C", fallbackTemp)
-                hum.text = "65 %"
-                cambiarImagen(fallbackTemp)
             }
         )
         datos.add(request)
+    }
+
+    private fun toggleActuadorAWS() {
+        val nuevoEstado = if (!isBulbOn) "ABIERTA" else "CERRADA"
+        val url = "http://34.193.103.118/control_barrera.php?accion=$nuevoEstado&temp=$ultimaTemp&hum=$ultimaHum"
+
+        val request = JsonObjectRequest(
+            Request.Method.GET, url, null,
+            { response ->
+                if (response.optString("estado") == "1") {
+                    isBulbOn = (nuevoEstado == "ABIERTA")
+                    actualizarVisualActuador()
+                }
+            },
+            {
+                SweetAlertDialog(this, SweetAlertDialog.ERROR_TYPE)
+                    .setTitleText("Error IoT")
+                    .setContentText("No se pudo enviar el comando a AWS")
+                    .show()
+            }
+        )
+        datos.add(request)
+    }
+
+    private fun actualizarVisualActuador() {
+        if (isBulbOn) {
+            imgAmpolleta.setColorFilter(android.graphics.Color.parseColor("#FDD835"))
+            tvAmpolletaStatus.text = "Abierta / Activa"
+        } else {
+            imgAmpolleta.setColorFilter(android.graphics.Color.parseColor("#757575"))
+            tvAmpolletaStatus.text = "Cerrada / Apagada"
+        }
     }
 
     private fun cambiarImagen(valor: Float) {
@@ -157,17 +190,6 @@ class Datossensores : AppCompatActivity() {
                 imgLinterna.setColorFilter(android.graphics.Color.parseColor("#757575"))
                 tvLinternaStatus.text = "Apagada"
             }
-        }
-    }
-
-    private fun toggleBulbVisual() {
-        isBulbOn = !isBulbOn
-        if (isBulbOn) {
-            imgAmpolleta.setColorFilter(android.graphics.Color.parseColor("#FDD835"))
-            tvAmpolletaStatus.text = "Encendida"
-        } else {
-            imgAmpolleta.setColorFilter(android.graphics.Color.parseColor("#757575"))
-            tvAmpolletaStatus.text = "Apagada"
         }
     }
 

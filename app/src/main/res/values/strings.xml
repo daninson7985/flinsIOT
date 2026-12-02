@@ -20,6 +20,13 @@
     <string name="desc_avatar_2">Foto de perfil de Rodrigo Brizuela</string>
     <string name="desc_github_2">Abrir perfil de GitHub de Rodrigo Brizuela</string>
     <string name="desc_linkedin_2">Abrir perfil de LinkedIn de Rodrigo Brizuela</string>
+    <string name="dev_name_3">Soledad Valdebenito</string>
+    <string name="dev_role_3">Rol: UI/UX Designer / Developer</string>
+    <string name="dev_email_3">soledad.valdebenito03@inacapmail.cl</string>
+    <string name="dev_inst_3">Institución: Inacap / Analista Programador</string>
+    <string name="desc_avatar_3">Foto de perfil de Soledad Valdebenito</string>
+    <string name="desc_github_3">Abrir perfil de GitHub de Soledad Valdebenito</string>
+    <string name="desc_linkedin_3">Abrir perfil de LinkedIn de Soledad Valdebenito</string>
     <string name="sensor_title">Datos de Sensores IoT</string>
     <string name="sensor_date_default">Fecha y Hora</string>
     <string name="sensor_temp">Temperatura</string>

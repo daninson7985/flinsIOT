@@ -1,6 +1,7 @@
 package com.example.myappeva
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.Button
@@ -11,6 +12,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import cn.pedant.SweetAlert.SweetAlertDialog
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.Volley
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,34 +55,38 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Verificación en Base de Datos
-            val dbHelper = DatabaseHelper(this)
-            val isValid = dbHelper.checkUser(usuario, password)
+            val usuEncoded = Uri.encode(usuario)
+            val passEncoded = Uri.encode(password)
+            val url = "http://34.193.103.118/apiconsultausu.php?usu=$usuEncoded&pass=$passEncoded"
+            val queue = Volley.newRequestQueue(this)
 
-            if (isValid) {
-                // Si pasa las validaciones, vamos al Menu Principal
-                SweetAlertDialog(this, SweetAlertDialog.SUCCESS_TYPE)
-                    .setTitleText("Bienvenido")
-                    .setContentText("Ingreso exitoso")
-                    .setConfirmClickListener { sDialog ->
-                        sDialog.dismissWithAnimation()
-                        val intent = Intent(this, Menuprin::class.java)
-                        startActivity(intent)
+            val request = JsonObjectRequest(
+                Request.Method.GET, url, null,
+                { response ->
+                    val estado = response.optString("estado", "0")
+                    if (estado == "1") {
+                        startActivity(Intent(this, Menuprin::class.java))
+                        finish()
+                    } else if (estado == "2") {
+                        SweetAlertDialog(this, SweetAlertDialog.WARNING_TYPE)
+                            .setTitleText("Cuenta bloqueada")
+                            .setContentText("Su cuenta está bloqueada temporalmente debido a un proceso de recuperación de contraseña en curso.")
+                            .show()
+                    } else {
+                        SweetAlertDialog(this, SweetAlertDialog.ERROR_TYPE)
+                            .setTitleText("Acceso denegado")
+                            .setContentText("Usuario o contraseña incorrectos")
+                            .show()
                     }
-                    .show()
-            } else {
-                if (dbHelper.isEmailExists(usuario) && dbHelper.isUserBlocked(usuario)) {
-                    SweetAlertDialog(this, SweetAlertDialog.WARNING_TYPE)
-                        .setTitleText("Cuenta bloqueada")
-                        .setContentText("Su cuenta está bloqueada temporalmente debido a un proceso de recuperación de contraseña en curso.")
-                        .show()
-                } else {
+                },
+                { error ->
                     SweetAlertDialog(this, SweetAlertDialog.ERROR_TYPE)
-                        .setTitleText("Error de autenticación")
-                        .setContentText("Usuario o contraseña incorrectos")
+                        .setTitleText("Error de red")
+                        .setContentText("No se pudo conectar con AWS: ${error.message}")
                         .show()
                 }
-            }
+            )
+            queue.add(request)
         }
 
         // Enlace a Registrarse

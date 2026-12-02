@@ -1,5 +1,6 @@
 package com.example.myappeva
 
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -9,10 +10,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import cn.pedant.SweetAlert.SweetAlertDialog
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.Volley
 
 class Creacontra : AppCompatActivity() {
 
-    private lateinit var dbHelper: DatabaseHelper
     private var userEmail: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,7 +29,6 @@ class Creacontra : AppCompatActivity() {
             insets
         }
 
-        dbHelper = DatabaseHelper(this)
         userEmail = intent.getStringExtra("email") ?: ""
 
         findViewById<ImageButton>(R.id.btnVolverCrea).setOnClickListener {
@@ -61,21 +63,32 @@ class Creacontra : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Guardar nueva contraseña y reactivar/desbloquear la cuenta en la BD
-            val success = dbHelper.updatePasswordAndUnblock(userEmail, password)
+            val passEncoded = Uri.encode(password)
+            val url = "http://34.193.103.118/actualizar_clave.php?correo=$userEmail&pass=$passEncoded"
+            val queue = Volley.newRequestQueue(this)
 
-            if (success) {
-                SweetAlertDialog(this, SweetAlertDialog.SUCCESS_TYPE)
-                    .setTitleText("¡Éxito!")
-                    .setContentText("Contraseña actualizada correctamente. Su cuenta ha sido reactivada. Ya puede iniciar sesión.")
-                    .setConfirmClickListener { sDialog ->
-                        sDialog.dismissWithAnimation()
-                        finish() // Cierra la actividad y vuelve al login
+            val request = JsonObjectRequest(
+                Request.Method.GET, url, null,
+                { response ->
+                    val estado = response.optString("estado", "0")
+                    if (estado == "1") {
+                        SweetAlertDialog(this, SweetAlertDialog.SUCCESS_TYPE)
+                            .setTitleText("¡Éxito!")
+                            .setContentText("Contraseña actualizada correctamente. Su cuenta ha sido reactivada. Ya puede iniciar sesión.")
+                            .setConfirmClickListener { sDialog ->
+                                sDialog.dismissWithAnimation()
+                                finish()
+                            }
+                            .show()
+                    } else {
+                        showError("Error", "No se pudo actualizar la contraseña en la base de datos.")
                     }
-                    .show()
-            } else {
-                showError("Error", "No se pudo actualizar la contraseña en la base de datos.")
-            }
+                },
+                {
+                    showError("Error de conexión", "No se pudo conectar con el servidor AWS.")
+                }
+            )
+            queue.add(request)
         }
     }
 

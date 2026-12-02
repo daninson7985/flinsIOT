@@ -1,5 +1,6 @@
 package com.example.myappeva
 
+import android.net.Uri
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.Button
@@ -10,13 +11,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import cn.pedant.SweetAlert.SweetAlertDialog
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.Volley
 
 class Registro : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_registro)
-        
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -66,35 +70,38 @@ class Registro : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Persistencia
-            val dbHelper = DatabaseHelper(this)
+            val nombreCompletoEncoded = Uri.encode("$nombre $apellidos")
+            val emailEncoded = Uri.encode(email)
+            val passEncoded = Uri.encode(password)
 
-            if (dbHelper.isEmailExists(email)) {
-                showError("Error", "Este correo electrónico ya está registrado")
-                return@setOnClickListener
-            }
+            val url = "http://34.193.103.118/registro.php?nombre=$nombreCompletoEncoded&email=$emailEncoded&pass=$passEncoded"
+            val queue = Volley.newRequestQueue(this)
 
-            if (dbHelper.isNameExists(nombre, apellidos)) {
-                showError("Error", "Este nombre y apellido ya están registrados")
-                return@setOnClickListener
-            }
-
-            val newUser = User(nombre = nombre, apellidos = apellidos, email = email, password = password)
-            val result = dbHelper.addUser(newUser)
-
-            if (result != -1L) {
-                // Éxito en el registro
-                SweetAlertDialog(this, SweetAlertDialog.SUCCESS_TYPE)
-                    .setTitleText("¡Registro Exitoso!")
-                    .setContentText("Tu cuenta ha sido creada correctamente")
-                    .setConfirmClickListener { sDialog ->
-                        sDialog.dismissWithAnimation()
-                        finish() // Regresa al Login
+            val request = JsonObjectRequest(
+                Request.Method.GET, url, null,
+                { response ->
+                    when (response.optString("estado", "0")) {
+                        "1" -> {
+                            SweetAlertDialog(this, SweetAlertDialog.SUCCESS_TYPE)
+                                .setTitleText("¡Registro Exitoso!")
+                                .setContentText("Tu cuenta ha sido creada correctamente en AWS")
+                                .setConfirmClickListener { sDialog ->
+                                    sDialog.dismissWithAnimation()
+                                    finish()
+                                }
+                                .show()
+                        }
+                        "2" -> showError("Error", "Este correo electrónico ya está registrado")
+                        "3" -> showError("Error", "Este nombre y apellido ya están registrados")
+                        else -> showError("Error", "Hubo un error al registrar en la base de datos")
                     }
-                    .show()
-            } else {
-                showError("Error", "El correo ya está registrado o hubo un error en la base de datos")
-            }
+                },
+                {
+                    showError("Error de conexión", "No se pudo conectar con el servidor AWS")
+                }
+            )
+
+            queue.add(request)
         }
     }
 

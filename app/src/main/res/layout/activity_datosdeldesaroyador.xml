@@ -30,14 +30,14 @@
                 android:contentDescription="@string/desc_btn_volver"
                 android:padding="8dp"
                 android:src="@android:drawable/ic_menu_revert"
-                app:tint="@color/text_silver" />
+                app:tint="@color/white" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
                 android:text="@string/equipo_desarrollo"
-                android:textColor="@color/text_silver"
+                android:textColor="@color/white"
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
@@ -46,6 +46,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/primary_navy"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="6dp">
 
@@ -68,7 +69,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/dev_name_1"
-                        android:textColor="@color/black"
+                        android:textColor="@color/white"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -77,7 +78,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="8dp"
                         android:text="@string/dev_role_1"
-                        android:textColor="#0D47A1"
+                        android:textColor="@color/white"
                         android:textStyle="italic" />
 
                     <TextView
@@ -85,7 +86,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="4dp"
                         android:text="@string/dev_email_1"
-                        android:textColor="#333333" />
+                        android:textColor="@color/white" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -93,7 +94,7 @@
                         android:layout_marginBottom="16dp"
                         android:gravity="center"
                         android:text="@string/dev_inst_1"
-                        android:textColor="#333333"
+                        android:textColor="@color/white"
                         android:textSize="12sp" />
 
                     <LinearLayout
@@ -116,13 +117,13 @@
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="@string/desc_github_1"
                                 app:srcCompat="@android:drawable/ic_menu_slideshow"
-                                app:tint="@color/black" />
+                                app:tint="@color/white" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/github"
-                                android:textColor="@color/black"
+                                android:textColor="@color/white"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -140,13 +141,13 @@
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="@string/desc_linkedin_1"
                                 app:srcCompat="@android:drawable/ic_menu_share"
-                                app:tint="@color/black" />
+                                app:tint="@color/white" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/linkedin"
-                                android:textColor="@color/black"
+                                android:textColor="@color/white"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -160,6 +161,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/primary_navy"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="6dp">
 
@@ -174,13 +176,13 @@
                         android:id="@+id/imageView"
                         android:layout_width="match_parent"
                         android:layout_height="174dp"
-                        app:srcCompat="@drawable/Varka" />
+                        app:srcCompat="@drawable/varka" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Rodrigo Brizuela"
-                        android:textColor="@color/black"
+                        android:textColor="@color/white"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -189,7 +191,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="8dp"
                         android:text="@string/dev_role_2"
-                        android:textColor="#0D47A1"
+                        android:textColor="@color/white"
                         android:textStyle="italic" />
 
                     <TextView
@@ -197,7 +199,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="4dp"
                         android:text="rodrigo.brizuela02@inacapmail.cl"
-                        android:textColor="#333333" />
+                        android:textColor="@color/white" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -205,7 +207,7 @@
                         android:layout_marginBottom="16dp"
                         android:gravity="center"
                         android:text="@string/dev_inst_2"
-                        android:textColor="#333333"
+                        android:textColor="@color/white"
                         android:textSize="12sp" />
 
                     <LinearLayout
@@ -228,13 +230,13 @@
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="@string/desc_github_2"
                                 app:srcCompat="@android:drawable/ic_menu_slideshow"
-                                app:tint="@color/black" />
+                                app:tint="@color/white" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/github"
-                                android:textColor="@color/black"
+                                android:textColor="@color/white"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -252,13 +254,128 @@
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="@string/desc_linkedin_2"
                                 app:srcCompat="@android:drawable/ic_menu_share"
-                                app:tint="@color/black" />
+                                app:tint="@color/white" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/linkedin"
-                                android:textColor="@color/black"
+                                android:textColor="@color/white"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tarjeta Desarrollador 3 (Soledad Valdebenito) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/primary_navy"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <ImageView
+                        android:id="@+id/imageView4"
+                        android:layout_width="172dp"
+                        android:layout_height="159dp"
+                        android:contentDescription="@string/desc_avatar_3"
+                        android:scaleType="centerCrop"
+                        app:srcCompat="@drawable/nefer" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/dev_name_3"
+                        android:textColor="@color/white"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/dev_role_3"
+                        android:textColor="@color/white"
+                        android:textStyle="italic" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:text="@string/dev_email_3"
+                        android:textColor="@color/white" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
+                        android:gravity="center"
+                        android:text="@string/dev_inst_3"
+                        android:textColor="@color/white"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="24dp"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <ImageButton
+                                android:id="@+id/btnGithub3"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/desc_github_3"
+                                app:srcCompat="@android:drawable/ic_menu_slideshow"
+                                app:tint="@color/white" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/github"
+                                android:textColor="@color/white"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <ImageButton
+                                android:id="@+id/btnLinkedin3"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/desc_linkedin_3"
+                                app:srcCompat="@android:drawable/ic_menu_share"
+                                app:tint="@color/white" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/linkedin"
+                                android:textColor="@color/white"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
