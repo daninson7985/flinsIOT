@@ -15,8 +15,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import cn.pedant.SweetAlert.SweetAlertDialog
 import com.android.volley.DefaultRetryPolicy
+import com.android.volley.NoConnectionError
+import com.android.volley.ParseError
 import com.android.volley.Request
 import com.android.volley.RequestQueue
+import com.android.volley.TimeoutError
+import com.android.volley.VolleyError
 import com.android.volley.toolbox.JsonArrayRequest
 import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.Volley
@@ -144,7 +148,7 @@ class HistorialAcceso : AppCompatActivity() {
                     errorConexionMostrado = true
                     SweetAlertDialog(this, SweetAlertDialog.ERROR_TYPE)
                         .setTitleText("Error de Conexión")
-                        .setContentText("No se pudo cargar el historial desde AWS.\nSe reintentará automáticamente.")
+                        .setContentText("No se pudo cargar el historial desde AWS.\n${describirError(error)}\nSe reintentará automáticamente.")
                         .show()
                 }
             }
@@ -263,4 +267,20 @@ class HistorialAcceso : AppCompatActivity() {
     }
 
     private fun puedeMostrarDialogo(): Boolean = !isFinishing && !isDestroyed
+
+    /** Explica la causa del fallo para poder diagnosticar el servidor. */
+    private fun describirError(error: VolleyError): String {
+        val codigo = error.networkResponse?.statusCode
+        val cuerpo = error.networkResponse?.data
+            ?.let { String(it, Charsets.UTF_8).trim().take(120) }
+            .orEmpty()
+        return when {
+            error is TimeoutError -> "Causa: el servidor no respondió a tiempo."
+            error is NoConnectionError -> "Causa: sin conexión a internet o servidor inaccesible."
+            codigo == 404 -> "Causa: HTTP 404, eventos.php no existe en el servidor."
+            codigo != null -> "Causa: HTTP $codigo. $cuerpo"
+            error is ParseError -> "Causa: eventos.php no devolvió una lista JSON válida (revisa errores de PHP o la tabla eventos_acceso)."
+            else -> "Causa: ${error.javaClass.simpleName} ${error.message.orEmpty()}"
+        }
+    }
 }
